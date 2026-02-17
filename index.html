@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test localhost permission</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background: #f8f9fa;
+    }
+    button {
+      font-size: 22px;
+      padding: 16px 40px;
+      margin: 20px;
+      background: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0055aa;
+    }
+    #status {
+      margin-top: 30px;
+      font-size: 18px;
+      min-height: 60px;
+      color: #333;
+    }
+    .success { color: #28a745; }
+    .error   { color: #dc3545; }
+  </style>
+</head>
+<body>
+
+  <h1>Test localhost:1821</h1>
+  <p>Tap the button → Chrome should ask for permission (first time only)</p>
+  
+  <button onclick="sendTestRequest()">Send test POST to localhost:1821</button>
+  
+  <div id="status"></div>
+
+  <script>
+    const status = document.getElementById('status');
+
+    async function sendTestRequest() {
+      status.textContent = "Sending…";
+      status.className = "";
+
+      const payload = {
+        test: true,
+        time: new Date().toISOString(),
+        message: "Hello from browser!"
+      };
+
+      try {
+        const response = await fetch('http://localhost:1821/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          status.textContent = "Success! Server responded (status " + response.status + ")";
+          status.className = "success";
+        } else {
+          status.textContent = "Server answered but with error: " + response.status;
+          status.className = "error";
+        }
+      } catch (err) {
+        status.innerHTML = 
+          "Failed to connect<br><br>" +
+          "<small>" + err.message + "</small><br><br>" +
+          "• First time? Allow permission when Chrome asks<br>" +
+          "• Is Tasker running & listening on port 1821?<br>" +
+          "• Try http://127.0.0.1:1821/ if localhost doesn't work";
+        status.className = "error";
+      }
+    }
+  </script>
+
+</body>
+</html>
